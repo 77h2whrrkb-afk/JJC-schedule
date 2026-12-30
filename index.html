@@ -80,7 +80,7 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .icon-btn:hover{border-color:var(--primary);color:var(--primary)}
 .mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
 .mask.show{display:flex}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:86vh;overflow-y:auto}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:88vh;overflow-y:auto}
 @media(min-width:600px){.mask{align-items:center}.sheet{border-radius:18px}}
 .sheet h3{margin:0 0 10px;font-size:15px}
 .field{margin-bottom:12px}
@@ -103,14 +103,32 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 .wheel-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wheel-box{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafbff;position:relative}
 .wheel-title{text-align:center;font-size:11px;color:var(--sub);padding:6px 0;border-bottom:1px solid var(--line)}
-.wheel{height:150px;overflow-y:auto;scroll-snap-type:y mandatory;position:relative;scrollbar-width:none}
+.wheel{height:150px;overflow-y:auto;scroll-snap-type:y mandatory;position:relative;scrollbar-width:none;padding:0}
 .wheel::-webkit-scrollbar{display:none}
-.wheel-item{height:50px;display:grid;place-items:center;scroll-snap-align:start;font-size:18px;font-weight:600;color:#9ca3af;cursor:pointer}
+.wheel-item{height:50px;display:grid;place-items:center;scroll-snap-align:center;font-size:18px;font-weight:600;color:#9ca3af;cursor:pointer;user-select:none}
 .wheel-item.active{color:var(--primary);font-size:22px}
 .wheel-highlight{position:absolute;left:0;right:0;top:50px;height:50px;pointer-events:none;border-top:1px solid #dbe7ff;border-bottom:1px solid #dbe7ff;background:rgba(59,130,246,.06)}
 .empty-tip{text-align:center;color:var(--sub);padding:30px 0;font-size:13px}
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;padding:9px 14px;border-radius:99px;font-size:12px;z-index:99;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
+
+/* 报名双页 */
+.sign-tabs{display:flex;background:#eef2f9;border-radius:10px;padding:3px;margin-bottom:12px}
+.sign-tabs button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-weight:600;color:var(--sub);cursor:pointer;font-size:13px}
+.sign-tabs button.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sign-pages{overflow:hidden;position:relative}
+.sign-track{display:flex;width:200%;transition:transform .25s ease}
+.sign-page{width:50%;padding-right:2px}
+.char-list{display:flex;flex-direction:column;gap:8px}
+.char-card{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#fff;position:relative}
+.char-card:hover{border-color:var(--primary);background:var(--primary-soft)}
+.char-card .c-icon{width:36px;height:36px;border-radius:50%;background:#eef3ff;display:grid;place-items:center;overflow:hidden;font-weight:700;color:var(--primary);font-size:13px}
+.char-card .c-icon img{width:100%;height:100%;object-fit:cover}
+.char-card .c-info{flex:1;min-width:0}
+.char-card .c-name{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.char-card .c-spec{font-size:11px;color:var(--sub)}
+.char-card .c-del{border:0;background:#fee2e2;color:var(--danger);border-radius:8px;padding:6px 8px;font-size:11px;cursor:pointer}
+.char-empty{text-align:center;color:var(--sub);font-size:12px;padding:24px 0}
 </style>
 </head>
 <body>
@@ -153,18 +171,31 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 <div class="mask" id="signMask">
   <div class="sheet">
     <h3 id="signTitle">报名</h3>
-    <div class="field">
-      <label>你的昵称 / 游戏ID</label>
-      <input id="playerName" placeholder="例如：小秀秀" maxlength="16" />
+    <div class="sign-tabs">
+      <button id="tabChars" class="active" onclick="switchSignPage(0)">已有角色</button>
+      <button id="tabNew" onclick="switchSignPage(1)">新增角色</button>
     </div>
-    <div class="field">
-      <label>选择心法</label>
-      <div class="spec-grid" id="specGrid"></div>
+    <div class="sign-pages">
+      <div class="sign-track" id="signTrack">
+        <div class="sign-page">
+          <div id="charList" class="char-list"></div>
+        </div>
+        <div class="sign-page">
+          <div class="field">
+            <label>你的昵称 / 游戏ID</label>
+            <input id="playerName" placeholder="例如：小秀秀" maxlength="16" />
+          </div>
+          <div class="field">
+            <label>选择心法</label>
+            <div class="spec-grid" id="specGrid"></div>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="sheet-actions">
       <button class="btn btn-cancel" onclick="closeSign()">取消</button>
       <button class="btn btn-danger" id="cancelSeatBtn" style="display:none;" onclick="cancelSeat()">取消报名</button>
-      <button class="btn btn-primary" onclick="submitSign()">确认报名</button>
+      <button class="btn btn-primary" id="confirmBtn" onclick="submitSign()">确认报名</button>
     </div>
   </div>
 </div>
@@ -205,7 +236,6 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,B
 </div>
 
 <div class="toast" id="toast"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://cyumuqhvzlpawydkpulv.supabase.co';
@@ -246,7 +276,13 @@ const SPECS = [
 ];
 const SPEC_MAP = Object.fromEntries(SPECS.map(s => [s.id, s]));
 
+const CHAR_KEY = 'jx3_my_chars_v1';
+let myChars = [];
+try { myChars = JSON.parse(localStorage.getItem(CHAR_KEY) || '[]'); } catch(e){ myChars = []; }
+function saveChars(){ localStorage.setItem(CHAR_KEY, JSON.stringify(myChars)); }
+
 let state = { mode:'33', weekOffset:0, selectedDate:null, schedules:[] };
+let currentSign = { slotId:null, seatIndex:null, selectedSpecId:null, page:0 };
 
 const pad = n => String(n).padStart(2,'0');
 const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -283,7 +319,6 @@ async function deleteSlotCloud(id) {
   const { error } = await db.from('schedules').delete().eq('id', id);
   if (error) showToast('删除失败：'+error.message);
 }
-
 function subscribeRealtime() {
   db.channel('schedules-realtime')
     .on('postgres_changes', { event:'*', schema:'public', table:'schedules' }, payload => {
@@ -325,6 +360,7 @@ function renderCalendar(){
   for(let i=0;i<14;i++){
     const d=addDays(start,i);const ds=fmtDate(d);
     const cell=document.createElement('div');cell.className='day-cell';
+    if(i>=7)cell.classList.next-week;
     if(i>=7)cell.classList.add('next-week');
     if(ds===todayStr)cell.classList.add('today');
     if(state.selectedDate===ds)cell.classList.add('selected');
@@ -382,14 +418,47 @@ function renderSchedule(){
   });
 }
 
-let currentSign={slotId:null,seatIndex:null,selectedSpecId:null};
+function switchSignPage(page){
+  currentSign.page=page;
+  const track=document.getElementById('signTrack');
+  track.style.transform = `translateX(${page===0?'0':'-50%'})`;
+  document.getElementById('tabChars').classList.toggle('active',page===0);
+  document.getElementById('tabNew').classList.toggle('active',page===1);
+  document.getElementById('confirmBtn').style.display = page===0 ? 'none' : 'block';
+  document.getElementById('charList').style.display = page===0 ? 'flex' : 'flex';
+}
+
+function renderCharList(){
+  const el=document.getElementById('charList');
+  if(!myChars.length){
+    el.innerHTML=`<div class="char-empty">还没有记忆角色<br>请切到「新增角色」报名一次，会自动保存</div>`;
+    return;
+  }
+  el.innerHTML='';
+  myChars.forEach((c,idx)=>{
+    const card=document.createElement('div');card.className='char-card';
+    const spec=SPEC_MAP[c.specId];
+    card.innerHTML=`<div class="c-icon">${specIconHtml(c.specId,c.name)}</div><div class="c-info"><div class="c-name">${c.name}</div><div class="c-spec">${spec?spec.name:c.specId}</div></div><button class="c-del" onclick="event.stopPropagation();delChar(${idx})">删除</button>`;
+    card.onclick=()=>{ pickChar(c); };
+    el.appendChild(card);
+  });
+}
+function delChar(idx){ myChars.splice(idx,1); saveChars(); renderCharList(); showToast('已删除记忆角色'); }
+
+async function pickChar(c){
+  const slot=state.schedules.find(s=>s.id===currentSign.slotId);if(!slot)return;
+  slot.seats[currentSign.seatIndex]={name:c.name,specId:c.specId};
+  await upsertSlot(slot);
+  closeSign();renderAll();showToast('报名成功，已同步');
+}
+
 function openSign(slotId,seatIndex){
   const slot=state.schedules.find(s=>s.id===slotId);if(!slot)return;
   const seat=slot.seats[seatIndex];
-  currentSign={slotId,seatIndex,selectedSpecId:seat?seat.specId:null};
+  currentSign={slotId,seatIndex,selectedSpecId:seat?seat.specId:null,page:0};
   document.getElementById('signTitle').textContent=seat?'修改 / 取消报名':'报名席位';
-  document.getElementById('playerName').value=seat?seat.name:(localStorage.getItem('jx3_player_name')||'');
   document.getElementById('cancelSeatBtn').style.display=seat?'block':'none';
+  document.getElementById('playerName').value=seat?seat.name:(localStorage.getItem('jx3_player_name')||'');
   const grid=document.getElementById('specGrid');grid.innerHTML='';
   SPECS.forEach(sp=>{
     const item=document.createElement('div');
@@ -398,9 +467,12 @@ function openSign(slotId,seatIndex){
     item.onclick=()=>{currentSign.selectedSpecId=sp.id;document.querySelectorAll('.spec-item').forEach(x=>x.classList.remove('selected'));item.classList.add('selected');};
     grid.appendChild(item);
   });
+  renderCharList();
+  switchSignPage(0);
   document.getElementById('signMask').classList.add('show');
 }
 function closeSign(){document.getElementById('signMask').classList.remove('show');}
+
 async function submitSign(){
   const name=document.getElementById('playerName').value.trim();
   if(!name){showToast('请输入昵称');return;}
@@ -408,9 +480,13 @@ async function submitSign(){
   const slot=state.schedules.find(s=>s.id===currentSign.slotId);if(!slot)return;
   slot.seats[currentSign.seatIndex]={name,specId:currentSign.selectedSpecId};
   localStorage.setItem('jx3_player_name',name);
+  // 记忆角色
+  const exists=myChars.find(c=>c.name===name&&c.specId===currentSign.selectedSpecId);
+  if(!exists){ myChars.unshift({name,specId:currentSign.selectedSpecId}); myChars=myChars.slice(0,20); saveChars(); }
   await upsertSlot(slot);
   closeSign();renderAll();showToast('报名成功，已同步');
 }
+
 async function cancelSeat(){
   const slot=state.schedules.find(s=>s.id===currentSign.slotId);if(!slot)return;
   slot.seats[currentSign.seatIndex]=null;
@@ -441,15 +517,34 @@ function goToday(){state.weekOffset=0;state.selectedDate=null;renderAll();}
 
 function buildWheel(el,values,initial,onChange){
   el.innerHTML='';
+  const spacer=document.createElement('div');spacer.style.height='50px';el.appendChild(spacer);
   values.forEach(v=>{const item=document.createElement('div');item.className='wheel-item';item.textContent=pad(v);item.dataset.val=v;el.appendChild(item);});
-  const st=document.createElement('div');st.style.height='50px';const sb=document.createElement('div');sb.style.height='50px';el.prepend(st);el.appendChild(sb);
+  const spacerBot=document.createElement('div');spacerBot.style.height='50px';el.appendChild(spacerBot);
   const box=el.parentNode;
   if(!box.querySelector('.wheel-highlight')){const hl=document.createElement('div');hl.className='wheel-highlight';box.appendChild(hl);}
   const items=Array.from(el.querySelectorAll('.wheel-item'));
-  function updateActive(){const idx=Math.round(el.scrollTop/50);items.forEach((it,i)=>it.classList.toggle('active',i===idx));const val=Number(items[Math.max(0,Math.min(items.length-1,idx))].dataset.val);onChange(val);}
-  el.addEventListener('scroll',()=>{clearTimeout(el._t);el._t=setTimeout(updateActive,80);});
-  requestAnimationFrame(()=>{const target=items.find(it=>Number(it.dataset.val)===initial)||items[0];el.scrollTop=items.indexOf(target)*50;updateActive();});
+  let curVal=initial;
+  function setActiveByIndex(i){
+    i=Math.max(0,Math.min(items.length-1,i));
+    items.forEach((it,idx)=>it.classList.toggle('active',idx===i));
+    curVal=Number(items[i].dataset.val);
+    onChange(curVal);
+  }
+  function updateFromScroll(){
+    const idx=Math.round(el.scrollTop/50);
+    setActiveByIndex(idx);
+  }
+  items.forEach((it,idx)=>{
+    it.onclick=()=>{ el.scrollTo({top: idx*50, behavior:'smooth'}); setActiveByIndex(idx); };
+  });
+  el.addEventListener('scroll',()=>{clearTimeout(el._t);el._t=setTimeout(updateFromScroll,80);});
+  requestAnimationFrame(()=>{
+    const idx=values.indexOf(initial);
+    el.scrollTop=(idx>=0?idx:0)*50;
+    setActiveByIndex(idx>=0?idx:0);
+  });
 }
+
 function initWheels(){
   buildWheel(document.getElementById('startHourWheel'),Array.from({length:24},(_,i)=>i),startHour,v=>startHour=v);
   buildWheel(document.getElementById('startMinWheel'),[0,15,30,45],startMin,v=>startMin=v);
