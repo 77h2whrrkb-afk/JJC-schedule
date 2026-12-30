@@ -1,242 +1,3 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>剑三竞技场·群友排班</title>
-<style>
-:root{--bg:#f5f7fb;--card:#fff;--line:#e6ebf5;--text:#1f2937;--sub:#6b7280;--primary:#3b82f6;--primary-soft:#eaf2ff;--ok:#16a34a;--ok-soft:#e9f9ef;--warn:#f59e0b;--danger:#ef4444;--radius:14px;--shadow:0 4px 16px rgba(15,23,42,.06)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px}
-.wrap{max-width:1080px;margin:0 auto;padding:12px 12px 90px}
-.topbar{background:var(--card);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:var(--shadow);flex-wrap:wrap}
-.title-box{display:flex;align-items:center;gap:10px;min-width:180px}
-.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#4f8cff,#7c5cff);display:grid;place-items:center;color:#fff;font-weight:700}
-.title{font-weight:700;font-size:16px}
-.subtitle{font-size:11px;color:var(--sub);margin-top:2px}
-.mode-switch{display:flex;background:#eef2f9;border-radius:10px;padding:3px}
-.mode-switch button{border:0;background:transparent;padding:6px 14px;border-radius:8px;font-weight:600;color:var(--sub);cursor:pointer;font-size:13px}
-.mode-switch button.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.stats{display:flex;gap:12px;flex-wrap:wrap}
-.stat{text-align:center;min-width:44px}
-.stat b{display:block;font-size:16px}
-.stat span{font-size:11px;color:var(--sub)}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;margin-right:4px}
-.sync-badge{font-size:11px;color:var(--ok);background:var(--ok-soft);padding:4px 8px;border-radius:99px}
-.calendar-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-top:12px;padding:12px}
-.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.cal-head .week-label{font-weight:600;font-size:13px}
-.cal-nav{display:flex;gap:6px}
-.cal-nav button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--text)}
-.week-grid{display:grid;grid-template-columns:repeat(14,1fr);gap:6px}
-@media(max-width:720px){.week-grid{grid-template-columns:repeat(7,1fr)}}
-.day-cell{border:1px solid var(--line);border-radius:10px;padding:6px 4px;text-align:center;cursor:pointer;background:#fff;min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;transition:.15s}
-.day-cell:hover{border-color:#bcd3ff}
-.day-cell.today{border-color:var(--primary);background:var(--primary-soft)}
-.day-cell.selected{box-shadow:0 0 0 2px var(--primary) inset}
-.day-cell.next-week{background:#fafbff}
-.day-cell .dow{font-size:10px;color:var(--sub)}
-.day-cell .num{font-size:14px;font-weight:700}
-.day-cell .dot{width:5px;height:5px;border-radius:50%;background:var(--primary);margin-top:1px}
-.day-cell .badges{display:flex;flex-direction:column;gap:2px;margin-top:2px;width:100%}
-.badge{font-size:9px;line-height:1.2;padding:2px 3px;border-radius:5px;background:var(--ok-soft);color:var(--ok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge.p55{background:#fff4e5;color:#b45309}
-.section-title{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}
-.section-title h2{font-size:14px;margin:0}
-.btn{border:0;border-radius:9px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:13px}
-.btn-primary{background:var(--primary);color:#fff}
-.btn-light{background:#fff;color:var(--text);border:1px solid var(--line)}
-.date-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
-.date-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.date-head .d-title{font-weight:700}
-.date-head .d-sub{font-size:11px;color:var(--sub)}
-.count-pill{font-size:11px;background:var(--primary-soft);color:var(--primary);padding:4px 8px;border-radius:99px}
-.slot-row{display:flex;align-items:stretch;gap:10px;padding:10px 0;border-top:1px dashed var(--line);flex-wrap:wrap}
-.slot-row:first-of-type{border-top:0}
-.slot-left{min-width:92px;display:flex;flex-direction:column;justify-content:center}
-.slot-time{font-weight:700;font-size:13px}
-.slot-status{font-size:11px;color:var(--ok);margin-top:2px}
-.slot-status.partial{color:var(--warn)}
-.slot-type{font-size:10px;color:var(--sub)}
-.seats{flex:1;display:grid;gap:8px}
-.seats.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.seats.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media(max-width:720px){.seats.s5{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.seat{border:1px solid var(--line);border-radius:12px;padding:8px;min-height:64px;background:#fff;cursor:pointer;position:relative;display:flex;align-items:center;gap:8px;transition:.15s;overflow:hidden}
-.seat.empty{border-style:dashed;color:var(--sub);justify-content:center;font-size:12px}
-.seat.empty:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-soft)}
-.seat.filled{border-color:#cfe0ff;background:linear-gradient(180deg,#fbfdff,#f4f8ff)}
-.seat .icon{width:32px;height:32px;border-radius:50%;flex-shrink:0;background:#eef3ff;display:grid;place-items:center;overflow:hidden;font-size:13px;font-weight:700;color:var(--primary)}
-.seat .icon img{width:100%;height:100%;object-fit:cover}
-.seat .info{min-width:0;flex:1}
-.seat .name{font-weight:700;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat .spec{font-size:10px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat .tag{position:absolute;top:4px;right:4px;font-size:9px;padding:1px 4px;border-radius:4px;background:#fff;color:var(--sub)}
-.seat .tag.heal{color:#0e9f6e}
-.seat .tag.tank{color:#b45309}
-.seat .tag.dps{color:#2563eb}
-.row-actions{display:flex;flex-direction:column;gap:4px;justify-content:center}
-.icon-btn{border:1px solid var(--line);background:#fff;border-radius:8px;width:30px;height:28px;cursor:pointer;color:var(--sub);font-size:12px;display:grid;place-items:center}
-.icon-btn:hover{border-color:var(--primary);color:var(--primary)}
-.mask{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:none;align-items:flex-end;justify-content:center}
-.mask.show{display:flex}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px;max-height:88vh;overflow-y:auto}
-@media(min-width:600px){.mask{align-items:center}.sheet{border-radius:18px}}
-.sheet h3{margin:0 0 10px;font-size:15px}
-.field{margin-bottom:12px}
-.field label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
-.field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;outline:none}
-.field input:focus{border-color:var(--primary)}
-.spec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(max-width:480px){.spec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.spec-item{border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;background:#fff}
-.spec-item:hover{border-color:var(--primary)}
-.spec-item.selected{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 1px var(--primary) inset}
-.spec-item .s-icon{width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:#eef3ff;display:grid;place-items:center;overflow:hidden;font-size:12px;color:var(--primary);font-weight:700}
-.spec-item .s-icon img{width:100%;height:100%;object-fit:cover}
-.spec-item .s-name{font-size:11px;line-height:1.2}
-.spec-item .s-role{font-size:9px;color:var(--sub)}
-.sheet-actions{display:flex;gap:8px;margin-top:14px}
-.sheet-actions .btn{flex:1;padding:11px}
-.btn-danger{background:#fee2e2;color:var(--danger)}
-.btn-cancel{background:#f3f4f6;color:var(--text)}
-.wheel-wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.wheel-box{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fafbff;position:relative}
-.wheel-title{text-align:center;font-size:11px;color:var(--sub);padding:6px 0;border-bottom:1px solid var(--line)}
-.wheel{height:150px;overflow-y:auto;scroll-snap-type:y mandatory;position:relative;scrollbar-width:none;padding:0}
-.wheel::-webkit-scrollbar{display:none}
-.wheel-item{height:50px;display:grid;place-items:center;scroll-snap-align:center;font-size:18px;font-weight:600;color:#9ca3af;cursor:pointer;user-select:none}
-.wheel-item.active{color:var(--primary);font-size:22px}
-.wheel-highlight{position:absolute;left:0;right:0;top:50px;height:50px;pointer-events:none;border-top:1px solid #dbe7ff;border-bottom:1px solid #dbe7ff;background:rgba(59,130,246,.06)}
-.empty-tip{text-align:center;color:var(--sub);padding:30px 0;font-size:13px}
-.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(31,41,55,.92);color:#fff;padding:9px 14px;border-radius:99px;font-size:12px;z-index:99;opacity:0;transition:.2s;pointer-events:none}
-.toast.show{opacity:1}
-
-/* 报名双页 */
-.sign-tabs{display:flex;background:#eef2f9;border-radius:10px;padding:3px;margin-bottom:12px}
-.sign-tabs button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-weight:600;color:var(--sub);cursor:pointer;font-size:13px}
-.sign-tabs button.active{background:#fff;color:var(--primary);box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.sign-pages{overflow:hidden;position:relative}
-.sign-track{display:flex;width:200%;transition:transform .25s ease}
-.sign-page{width:50%;padding-right:2px}
-.char-list{display:flex;flex-direction:column;gap:8px}
-.char-card{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;align-items:center;gap:10px;cursor:pointer;background:#fff;position:relative}
-.char-card:hover{border-color:var(--primary);background:var(--primary-soft)}
-.char-card .c-icon{width:36px;height:36px;border-radius:50%;background:#eef3ff;display:grid;place-items:center;overflow:hidden;font-weight:700;color:var(--primary);font-size:13px}
-.char-card .c-icon img{width:100%;height:100%;object-fit:cover}
-.char-card .c-info{flex:1;min-width:0}
-.char-card .c-name{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.char-card .c-spec{font-size:11px;color:var(--sub)}
-.char-card .c-del{border:0;background:#fee2e2;color:var(--danger);border-radius:8px;padding:6px 8px;font-size:11px;cursor:pointer}
-.char-empty{text-align:center;color:var(--sub);font-size:12px;padding:24px 0}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="title-box">
-      <div class="logo">剑</div>
-      <div>
-        <div class="title">剑三竞技场·群友排班</div>
-        <div class="subtitle">点击席位即可报名 · 数据实时共享</div>
-      </div>
-    </div>
-    <div class="mode-switch">
-      <button id="mode33" class="active" onclick="setMode('33')">33</button>
-      <button id="mode55" onclick="setMode('55')">55</button>
-    </div>
-    <div class="stats" id="stats"></div>
-    <div class="sync-badge" id="syncBadge"><span class="sync-dot"></span>连接中</div>
-  </div>
-
-  <div class="calendar-card">
-    <div class="cal-head">
-      <div class="week-label" id="weekLabel"></div>
-      <div class="cal-nav">
-        <button onclick="shiftWeek(-1)">‹ 上周</button>
-        <button onclick="goToday()">回本周</button>
-        <button onclick="shiftWeek(1)">下周 ›</button>
-      </div>
-    </div>
-    <div class="week-grid" id="weekGrid"></div>
-  </div>
-
-  <div class="section-title">
-    <h2>日程安排 <span style="font-weight:400;color:var(--sub);font-size:12px;">点席位即可报名 / 心法自选</span></h2>
-    <button class="btn btn-primary" onclick="openAddSlot()">+ 新增场次</button>
-  </div>
-  <div id="scheduleList"></div>
-</div>
-
-<div class="mask" id="signMask">
-  <div class="sheet">
-    <h3 id="signTitle">报名</h3>
-    <div class="sign-tabs">
-      <button id="tabChars" class="active" onclick="switchSignPage(0)">已有角色</button>
-      <button id="tabNew" onclick="switchSignPage(1)">新增角色</button>
-    </div>
-    <div class="sign-pages">
-      <div class="sign-track" id="signTrack">
-        <div class="sign-page">
-          <div id="charList" class="char-list"></div>
-        </div>
-        <div class="sign-page">
-          <div class="field">
-            <label>你的昵称 / 游戏ID</label>
-            <input id="playerName" placeholder="例如：小秀秀" maxlength="16" />
-          </div>
-          <div class="field">
-            <label>选择心法</label>
-            <div class="spec-grid" id="specGrid"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="sheet-actions">
-      <button class="btn btn-cancel" onclick="closeSign()">取消</button>
-      <button class="btn btn-danger" id="cancelSeatBtn" style="display:none;" onclick="cancelSeat()">取消报名</button>
-      <button class="btn btn-primary" id="confirmBtn" onclick="submitSign()">确认报名</button>
-    </div>
-  </div>
-</div>
-
-<div class="mask" id="addMask">
-  <div class="sheet">
-    <h3>新增场次</h3>
-    <div class="field">
-      <label>日期</label>
-      <input type="date" id="newDate" />
-    </div>
-    <div class="field">
-      <label>开始时间（滚轮）</label>
-      <div class="wheel-wrap">
-        <div class="wheel-box"><div class="wheel-title">小时</div><div class="wheel" id="startHourWheel"></div></div>
-        <div class="wheel-box"><div class="wheel-title">分钟</div><div class="wheel" id="startMinWheel"></div></div>
-      </div>
-    </div>
-    <div class="field">
-      <label>结束时间（滚轮）</label>
-      <div class="wheel-wrap">
-        <div class="wheel-box"><div class="wheel-title">小时</div><div class="wheel" id="endHourWheel"></div></div>
-        <div class="wheel-box"><div class="wheel-title">分钟</div><div class="wheel" id="endMinWheel"></div></div>
-      </div>
-    </div>
-    <div class="field">
-      <label>类型</label>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-light" id="addType33" onclick="setAddType('33')">33</button>
-        <button class="btn btn-light" id="addType55" onclick="setAddType('55')">55</button>
-      </div>
-    </div>
-    <div class="sheet-actions">
-      <button class="btn btn-cancel" onclick="closeAdd()">取消</button>
-      <button class="btn btn-primary" onclick="confirmAdd()">添加</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = 'https://cyumuqhvzlpawydkpulv.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5dW11cWh2emxwYXd5ZGtwdWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MDYxMTEsImV4cCI6MjExNDE4MjExMX0.dYQ28Di85dR9pMF5jpXaO5d-Gw1YkAPvzl1pmGHdMX4';
@@ -565,6 +326,239 @@ async function confirmAdd(){
   closeAdd();renderAll();showToast('场次已添加');
 }
 
+function renderAll(){renderStats();renderCalendar();renderSchedule();}
+loadFromCloud().then(subscribeRealtime);
+</script>
+</body>
+</html>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="title-box"><div class="logo">剑</div><div><div class="title">剑三竞技场·群友排班</div><div class="subtitle">点击席位即可报名 · 数据实时共享</div></div></div>
+    <div class="mode-switch"><button id="mode33" class="active" onclick="setMode('33')">33</button><button id="mode55" onclick="setMode('55')">55</button></div>
+    <div class="stats" id="stats"></div>
+    <div class="sync-badge" id="syncBadge"><span class="sync-dot"></span>连接中</div>
+  </div>
+  <div class="calendar-card">
+    <div class="cal-head"><div class="week-label" id="weekLabel"></div><div class="cal-nav"><button onclick="shiftWeek(-1)">‹ 上周</button><button onclick="goToday()">回本周</button><button onclick="shiftWeek(1)">下周 ›</button></div></div>
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+  <div class="section-title"><h2>日程安排 <span style="font-weight:400;color:var(--sub);font-size:12px;">点席位即可报名 / 心法自选</span></h2><button class="btn btn-primary" onclick="openAddSlot()">+ 新增场次</button></div>
+  <div id="scheduleList"></div>
+</div>
+
+<div class="mask" id="signMask">
+  <div class="sheet">
+    <h3 id="signTitle">报名</h3>
+    <div class="sign-tabs"><button id="tabChars" class="active" onclick="switchSignPage(0)">已有角色</button><button id="tabNew" onclick="switchSignPage(1)">新增角色</button></div>
+    <div class="sign-pages"><div class="sign-track" id="signTrack">
+      <div class="sign-page"><div id="charList" class="char-list"></div></div>
+      <div class="sign-page"><div class="field"><label>你的昵称 / 游戏ID</label><input id="playerName" placeholder="例如：小秀秀" maxlength="16" /></div><div class="field"><label>选择心法</label><div class="spec-grid" id="specGrid"></div></div></div>
+    </div></div>
+    <div class="sheet-actions"><button class="btn btn-cancel" onclick="closeSign()">取消</button><button class="btn btn-danger" id="cancelSeatBtn" style="display:none;" onclick="cancelSeat()">取消报名</button><button class="btn btn-primary" id="confirmBtn" onclick="submitSign()">确认报名</button></div>
+  </div>
+</div>
+
+<div class="mask" id="addMask">
+  <div class="sheet">
+    <h3>新增场次</h3>
+    <div class="field"><label>日期</label><input type="date" id="newDate" /></div>
+    <div class="field"><label>开始时间（滚轮）</label><div class="wheel-wrap"><div class="wheel-box"><div class="wheel-title">小时</div><div class="wheel" id="startHourWheel"></div></div><div class="wheel-box"><div class="wheel-title">分钟</div><div class="wheel" id="startMinWheel"></div></div></div></div>
+    <div class="field"><label>结束时间（滚轮）</label><div class="wheel-wrap"><div class="wheel-box"><div class="wheel-title">小时</div><div class="wheel" id="endHourWheel"></div></div><div class="wheel-box"><div class="wheel-title">分钟</div><div class="wheel" id="endMinWheel"></div></div></div></div>
+    <div class="field"><label>类型</label><div style="display:flex;gap:8px;"><button class="btn btn-light" id="addType33" onclick="setAddType('33')">33</button><button class="btn btn-light" id="addType55" onclick="setAddType('55')">55</button></div></div>
+    <div class="sheet-actions"><button class="btn btn-cancel" onclick="closeAdd()">取消</button><button class="btn btn-primary" onclick="confirmAdd()">添加</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://cyumuqhvzlpawydkpulv.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImN5dW11cWh2emxwYXd5ZGtwdWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MDYxMTEsImV4cCI6MjExNDE4MjExMX0.dYQ28Di85dR9pMF5jpXaO5d-Gw1YkAPvzl1pmGHdMX4';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+
+const SPECS=[
+{id:'bingxin',name:'冰心诀',role:'dps',abbr:'冰'},{id:'yunchang',name:'云裳心经',role:'heal',abbr:'云'},{id:'huajian',name:'花间游',role:'dps',abbr:'花'},{id:'lijin',name:'离经易道',role:'heal',abbr:'离'},{id:'aoxue',name:'傲血战意',role:'dps',abbr:'傲'},{id:'tielao',name:'铁牢律',role:'tank',abbr:'铁'},{id:'zixia',name:'紫霞功',role:'dps',abbr:'紫'},{id:'taixu',name:'太虚剑意',role:'dps',abbr:'太'},{id:'dushu',name:'毒经',role:'dps',abbr:'毒'},{id:'butian',name:'补天诀',role:'heal',abbr:'补'},{id:'yijin',name:'易筋经',role:'dps',abbr:'易'},{id:'xisui',name:'洗髓经',role:'tank',abbr:'洗'},{id:'shanju',name:'问水诀',role:'dps',abbr:'问'},{id:'jingyu',name:'惊羽诀',role:'dps',abbr:'惊'},{id:'tianluo',name:'天罗诡道',role:'dps',abbr:'天'},{id:'fanying',name:'焚影圣诀',role:'dps',abbr:'焚'},{id:'mingzun',name:'明尊琉璃体',role:'tank',abbr:'明'},{id:'fenshan',name:'分山劲',role:'dps',abbr:'分'},{id:'tiegu',name:'铁骨衣',role:'tank',abbr:'铁'},{id:'mowen',name:'莫问',role:'dps',abbr:'莫'},{id:'xiangzhi',name:'相知',role:'heal',abbr:'相'},{id:'xiaochen',name:'笑尘诀',role:'dps',abbr:'丐'},{id:'beiao',name:'北傲诀',role:'dps',abbr:'霸'},{id:'linghai',name:'凌海诀',role:'dps',abbr:'蓬'},{id:'yinlong',name:'隐龙诀',role:'dps',abbr:'凌'},{id:'taixuan',name:'太玄经',role:'dps',abbr:'衍'},{id:'wufang',name:'无方',role:'dps',abbr:'无'},{id:'lingsu',name:'灵素',role:'heal',abbr:'灵'},{id:'gufeng',name:'孤锋诀',role:'dps',abbr:'刀'},{id:'shanhai',name:'山海心诀',role:'dps',abbr:'万'}];
+const SPEC_MAP=Object.fromEntries(SPECS.map(s=>[s.id,s]));
+const CHAR_KEY='jx3_my_chars_v1';
+let myChars=[];try{myChars=JSON.parse(localStorage.getItem(CHAR_KEY)||'[]');}catch(e){myChars=[];}
+function saveChars(){localStorage.setItem(CHAR_KEY,JSON.stringify(myChars));}
+let state={mode:'33',weekOffset:0,selectedDate:null,schedules:[]};
+let currentSign={slotId:null,seatIndex:null,selectedSpecId:null,page:0};
+const pad=n=>String(n).padStart(2,'0');
+const fmtDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const DOW=['周日','周一','周二','周三','周四','周五','周六'];
+function getWeekStart(offset=0){const now=new Date();const d=new Date(now);d.setDate(now.getDate()-now.getDay()+offset*7);d.setHours(0,0,0,0);return d;}
+function addDays(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function uid(){return 's'+Date.now()+Math.floor(Math.random()*1000);}
+function showToast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1600);}
+function specIconHtml(specId,fallbackName){const spec=SPEC_MAP[specId];const abbr=spec?spec.abbr:(fallbackName||'?').slice(0,1);if(spec&&spec.icon)return `<img src="${spec.icon}" alt="${spec.name}" referrerpolicy="no-referrer" onerror="this.style.display='none';this.parentNode.textContent='${abbr}'">`;return abbr;}
+
+async function loadFromCloud(){
+  const {data,error}=await db.from('schedules').select('*').order('date',{ascending:true});
+  if(error){showToast('加载失败：'+error.message);return;}
+  state.schedules=(data||[]).map(row=>({id:row.id,date:row.date,start:row.start_time,end:row.end_time,type:row.type,seats:row.seats||[]}));
+  renderAll();
+}
+async function upsertSlot(slot){
+  const row={id:slot.id,date:slot.date,start_time:slot.start,end_time:slot.end,type:slot.type,seats:slot.seats,updated_at:new Date().toISOString()};
+  const {error}=await db.from('schedules').upsert(row);
+  if(error)showToast('保存失败：'+error.message);
+}
+async function deleteSlotCloud(id){
+  const {error}=await db.from('schedules').delete().eq('id',id);
+  if(error)showToast('删除失败：'+error.message);
+}
+function subscribeRealtime(){
+  db.channel('schedules-realtime')
+    .on('postgres_changes',{event:'*',schema:'public',table:'schedules'},payload=>{
+      if(payload.eventType==='DELETE'){state.schedules=state.schedules.filter(s=>s.id!==payload.old.id);}
+      else{const row=payload.new;const mapped={id:row.id,date:row.date,start:row.start_time,end:row.end_time,type:row.type,seats:row.seats||[]};const idx=state.schedules.findIndex(s=>s.id===mapped.id);if(idx>=0)state.schedules[idx]=mapped;else state.schedules.push(mapped);}
+      renderAll();showToast('已同步更新');
+    })
+    .subscribe(status=>{
+      const badge=document.getElementById('syncBadge');
+      if(status==='SUBSCRIBED')badge.innerHTML='<span class="sync-dot"></span>实时共享中';
+      else badge.innerHTML='<span class="sync-dot" style="background:#f59e0b"></span>同步连接中';
+    });
+}
+
+function renderStats(){
+  const list=state.schedules;let totalSeats=0,filled=0;const specSet=new Set();
+  list.forEach(s=>{totalSeats+=s.seats.length;s.seats.forEach(seat=>{if(seat){filled++;if(seat.specId)specSet.add(seat.specId);}});});
+  document.getElementById('stats').innerHTML=`<div class="stat"><b>${list.length}</b><span>场次</span></div><div class="stat"><b>${totalSeats}</b><span>席位</span></div><div class="stat"><b>${filled}</b><span>已就位</span></div><div class="stat"><b>${specSet.size}</b><span>心法</span></div>`;
+}
+function renderCalendar(){
+  const start=getWeekStart(state.weekOffset);const end=addDays(start,13);
+  document.getElementById('weekLabel').textContent=`${start.getMonth()+1}月${start.getDate()}日 - ${end.getMonth()+1}月${end.getDate()}日`;
+  const grid=document.getElementById('weekGrid');grid.innerHTML='';const todayStr=fmtDate(new Date());
+  for(let i=0;i<14;i++){
+    const d=addDays(start,i);const ds=fmtDate(d);const cell=document.createElement('div');cell.className='day-cell';
+    if(i>=7)cell.classList.add('next-week');
+    if(ds===todayStr)cell.classList.add('today');
+    if(state.selectedDate===ds)cell.classList.add('selected');
+    const fullGroups=state.schedules.filter(s=>s.date===ds&&s.seats.length&&s.seats.every(x=>x));
+    const badges=fullGroups.slice(0,2).map(s=>`<div class="badge ${s.type==='55'?'p55':''}">${s.start} ${s.type}</div>`).join('');
+    const more=fullGroups.length>2?`<div class="badge">+${fullGroups.length-2}</div>`:'';
+    cell.innerHTML=`<div class="dow">${DOW[d.getDay()]}</div><div class="num">${d.getDate()}</div>${fullGroups.length?'<div class="dot"></div>':''}<div class="badges">${badges}${more}</div>`;
+    cell.onclick=()=>{state.selectedDate=(state.selectedDate===ds)?null:ds;renderCalendar();renderSchedule();};
+    grid.appendChild(cell);
+  }
+}
+function renderSchedule(){
+  const listEl=document.getElementById('scheduleList');let list=[...state.schedules];
+  if(state.selectedDate)list=list.filter(s=>s.date===state.selectedDate);
+  list.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  if(!list.length){listEl.innerHTML=`<div class="empty-tip">暂无场次，点右上角“+ 新增场次”开始排班</div>`;return;}
+  const groups={};list.forEach(s=>{(groups[s.date]=groups[s.date]||[]).push(s);});
+  listEl.innerHTML='';
+  Object.keys(groups).sort().forEach(date=>{
+    const d=new Date(date+'T00:00:00');const card=document.createElement('div');card.className='date-card';const slots=groups[date];
+    card.innerHTML=`<div class="date-head"><div><div class="d-title">${date.slice(5).replace('-','/')} ${DOW[d.getDay()]} <span class="d-sub">${d.getFullYear()}</span></div></div><div class="count-pill">${slots.length} 场预约</div></div><div class="slot-rows"></div>`;
+    const rowsEl=card.querySelector('.slot-rows');
+    slots.forEach(slot=>{
+      const filled=slot.seats.filter(Boolean).length;const total=slot.seats.length;const isFull=filled===total;
+      const row=document.createElement('div');row.className='slot-row';
+      const left=document.createElement('div');left.className='slot-left';left.innerHTML=`<div class="slot-time">${slot.start}–${slot.end}</div><div class="slot-status ${isFull?'':'partial'}">${filled}/${total} 已就位</div><div class="slot-type">${slot.type==='55'?'55 竞技场':'33 竞技场'}</div>`;
+      row.appendChild(left);
+      const seats=document.createElement('div');seats.className='seats '+(slot.seats.length>=5?'s5':'s3');
+      slot.seats.forEach((seat,idx)=>{
+        const seatEl=document.createElement('div');
+        if(!seat){seatEl.className='seat empty';seatEl.innerHTML='<span>+ 点击报名</span>';seatEl.onclick=()=>openSign(slot.id,idx);}
+        else{seatEl.className='seat filled';const spec=SPEC_MAP[seat.specId];const roleText=spec?({dps:'输出',heal:'奶',tank:'坦'}[spec.role]||''):'';seatEl.innerHTML=`<div class="icon">${specIconHtml(seat.specId,seat.name)}</div><div class="info"><div class="name">${seat.name}</div><div class="spec">${spec?spec.name:'未选心法'}</div></div><div class="tag ${spec?spec.role:''}">${roleText}</div>`;seatEl.onclick=()=>openSign(slot.id,idx);}
+        seats.appendChild(seatEl);
+      });
+      row.appendChild(seats);
+      const actions=document.createElement('div');actions.className='row-actions';actions.innerHTML=`<button class="icon-btn" onclick="copySlot('${slot.id}')">⧉</button><button class="icon-btn" onclick="deleteSlot('${slot.id}')">✕</button>`;row.appendChild(actions);
+      rowsEl.appendChild(row);
+    });
+    listEl.appendChild(card);
+  });
+}
+
+function switchSignPage(page){
+  currentSign.page=page;
+  document.getElementById('signTrack').style.transform=`translateX(${page===0?'0':'-50%'})`;
+  document.getElementById('tabChars').classList.toggle('active',page===0);
+  document.getElementById('tabNew').classList.toggle('active',page===1);
+  document.getElementById('confirmBtn').style.display=page===0?'none':'block';
+}
+function renderCharList(){
+  const el=document.getElementById('charList');
+  if(!myChars.length){el.innerHTML=`<div class="char-empty">还没有记忆角色<br>请切到「新增角色」报名一次，会自动保存</div>`;return;}
+  el.innerHTML='';
+  myChars.forEach((c,idx)=>{
+    const card=document.createElement('div');card.className='char-card';const spec=SPEC_MAP[c.specId];
+    card.innerHTML=`<div class="c-icon">${specIconHtml(c.specId,c.name)}</div><div class="c-info"><div class="c-name">${c.name}</div><div class="c-spec">${spec?spec.name:c.specId}</div></div><button class="c-del" onclick="event.stopPropagation();delChar(${idx})">删除</button>`;
+    card.onclick=()=>pickChar(c);el.appendChild(card);
+  });
+}
+function delChar(idx){myChars.splice(idx,1);saveChars();renderCharList();showToast('已删除记忆角色');}
+async function pickChar(c){
+  const slot=state.schedules.find(s=>s.id===currentSign.slotId);if(!slot)return;
+  slot.seats[currentSign.seatIndex]={name:c.name,specId:c.specId};await upsertSlot(slot);closeSign();renderAll();showToast('报名成功，已同步');
+}
+function openSign(slotId,seatIndex){
+  const slot=state.schedules.find(s=>s.id===slotId);if(!slot)return;const seat=slot.seats[seatIndex];
+  currentSign={slotId,seatIndex,selectedSpecId:seat?seat.specId:null,page:0};
+  document.getElementById('signTitle').textContent=seat?'修改 / 取消报名':'报名席位';
+  document.getElementById('cancelSeatBtn').style.display=seat?'block':'none';
+  document.getElementById('playerName').value=seat?seat.name:(localStorage.getItem('jx3_player_name')||'');
+  const grid=document.getElementById('specGrid');grid.innerHTML='';
+  SPECS.forEach(sp=>{const item=document.createElement('div');item.className='spec-item'+(currentSign.selectedSpecId===sp.id?' selected':'');item.innerHTML=`<div class="s-icon">${specIconHtml(sp.id,sp.name)}</div><div class="s-name">${sp.name}</div><div class="s-role">${({dps:'输出',heal:'奶',tank:'坦'}[sp.role])}</div>`;item.onclick=()=>{currentSign.selectedSpecId=sp.id;document.querySelectorAll('.spec-item').forEach(x=>x.classList.remove('selected'));item.classList.add('selected');};grid.appendChild(item);});
+  renderCharList();switchSignPage(0);document.getElementById('signMask').classList.add('show');
+}
+function closeSign(){document.getElementById('signMask').classList.remove('show');}
+async function submitSign(){
+  const name=document.getElementById('playerName').value.trim();if(!name){showToast('请输入昵称');return;}
+  if(!currentSign.selectedSpecId){showToast('请选择心法');return;}
+  const slot=state.schedules.find(s=>s.id===currentSign.slotId);if(!slot)return;
+  slot.seats[currentSign.seatIndex]={name,specId:currentSign.selectedSpecId};localStorage.setItem('jx3_player_name',name);
+  if(!myChars.find(c=>c.name===name&&c.specId===currentSign.selectedSpecId)){myChars.unshift({name,specId:currentSign.selectedSpecId});myChars=myChars.slice(0,20);saveChars();}
+  await upsertSlot(slot);closeSign();renderAll();showToast('报名成功，已同步');
+}
+async function cancelSeat(){
+  const slot=state.schedules.find(s=>s.id===currentSign.slotId);if(!slot)return;
+  slot.seats[currentSign.seatIndex]=null;await upsertSlot(slot);closeSign();renderAll();showToast('已取消报名');
+}
+let addType='33',startHour=20,startMin=0,endHour=22,endMin=0;
+function copySlot(slotId){const slot=state.schedules.find(s=>s.id===slotId);if(!slot)return;const copy=JSON.parse(JSON.stringify(slot));copy.id=uid();copy.seats=copy.seats.map(()=>null);state.schedules.push(copy);upsertSlot(copy);renderAll();showToast('已复制场次');}
+async function deleteSlot(slotId){if(!confirm('确定删除这个场次吗？'))return;await deleteSlotCloud(slotId);state.schedules=state.schedules.filter(s=>s.id!==slotId);renderAll();showToast('已删除场次');}
+function setMode(m){state.mode=m;document.getElementById('mode33').classList.toggle('active',m==='33');document.getElementById('mode55').classList.toggle('active',m==='55');renderAll();}
+function shiftWeek(n){state.weekOffset+=n;state.selectedDate=null;renderAll();}
+function goToday(){state.weekOffset=0;state.selectedDate=null;renderAll();}
+
+function buildWheel(el,values,initial,onChange){
+  el.innerHTML='';
+  const top=document.createElement('div');top.style.height='50px';el.appendChild(top);
+  values.forEach(v=>{const item=document.createElement('div');item.className='wheel-item';item.textContent=pad(v);item.dataset.val=v;el.appendChild(item);});
+  const bot=document.createElement('div');bot.style.height='50px';el.appendChild(bot);
+  const box=el.parentNode;
+  if(!box.querySelector('.wheel-highlight')){const hl=document.createElement('div');hl.className='wheel-highlight';box.appendChild(hl);}
+  const items=Array.from(el.querySelectorAll('.wheel-item'));
+  let curVal=initial;
+  function setActiveByIndex(i){i=Math.max(0,Math.min(items.length-1,i));items.forEach((it,idx)=>it.classList.toggle('active',idx===i));curVal=Number(items[i].dataset.val);onChange(curVal);}
+  function updateFromScroll(){setActiveByIndex(Math.round(el.scrollTop/50));}
+  items.forEach((it,idx)=>{it.onclick=()=>{el.scrollTo({top:idx*50,behavior:'smooth'});setActiveByIndex(idx);};});
+  el.addEventListener('scroll',()=>{clearTimeout(el._t);el._t=setTimeout(updateFromScroll,80);});
+  requestAnimationFrame(()=>{const idx=values.indexOf(initial);el.scrollTop=(idx>=0?idx:0)*50;setActiveByIndex(idx>=0?idx:0);});
+}
+function initWheels(){
+  buildWheel(document.getElementById('startHourWheel'),Array.from({length:24},(_,i)=>i),startHour,v=>startHour=v);
+  buildWheel(document.getElementById('startMinWheel'),[0,15,30,45],startMin,v=>startMin=v);
+  buildWheel(document.getElementById('endHourWheel'),Array.from({length:24},(_,i)=>i),endHour,v=>endHour=v);
+  buildWheel(document.getElementById('endMinWheel'),[0,15,30,45],endMin,v=>endMin=v);
+}
+function openAddSlot(){document.getElementById('addMask').classList.add('show');document.getElementById('newDate').value=fmtDate(new Date());setAddType(state.mode);initWheels();}
+function closeAdd(){document.getElementById('addMask').classList.remove('show');}
+function setAddType(t){addType=t;document.getElementById('addType33').style.background=t==='33'?'var(--primary-soft)':'';document.getElementById('addType33').style.color=t==='33'?'var(--primary)':'';document.getElementById('addType55').style.background=t==='55'?'var(--primary-soft)':'';document.getElementById('addType55').style.color=t==='55'?'var(--primary)':'';}
+async function confirmAdd(){
+  const date=document.getElementById('newDate').value;if(!date){showToast('请选择日期');return;}
+  const st=`${pad(startHour)}:${pad(startMin)}`;const et=`${pad(endHour)}:${pad(endMin)}`;
+  if(st>=et){showToast('结束时间需晚于开始时间');return;}
+  const seatCount=addType==='55'?5:3;
+  const slot={id:uid(),date,start:st,end:et,type:addType,seats:Array.from({length:seatCount},()=>null)};
+  state.schedules.push(slot);await upsertSlot(slot);closeAdd();renderAll();showToast('场次已添加');
+}
 function renderAll(){renderStats();renderCalendar();renderSchedule();}
 loadFromCloud().then(subscribeRealtime);
 </script>
